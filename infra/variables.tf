@@ -15,3 +15,8 @@ variable "public_subnet_cidr" {
   type        = string
   default     = "10.0.0.0/24"
 }
+
+variable "personal_ip" {
+  description = "Your personal IP address for SSH access"
+  type        = string
+}
