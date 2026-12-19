@@ -77,3 +77,40 @@ resource "aws_vpc_security_group_egress_rule" "all_out" {
   ip_protocol       = "-1"
   cidr_ipv4         = "0.0.0.0/0"
 }
+
+resource "aws_key_pair" "project_key" {
+  key_name   = "project-key"
+  public_key = var.public_key
+
+  tags = {
+    Name = "project-key"
+  }
+}
+
+data "aws_ami" "ubuntu" {
+  most_recent = true
+
+  filter {
+    name   = "name"
+    values = ["ubuntu/images/hvm-ssd-gp3/ubuntu-noble-24.04-amd64-server-*"]
+  }
+
+  filter {
+    name   = "virtualization-type"
+    values = ["hvm"]
+  }
+
+  owners = ["099720109477"]
+}
+
+resource "aws_instance" "project_instance" {
+  instance_type          = "t2.micro"
+  ami                    = data.aws_ami.ubuntu.id
+  vpc_security_group_ids = [aws_security_group.project_sg.id]
+  key_name               = aws_key_pair.project_key.key_name
+  subnet_id              = aws_subnet.public_subnet.id
+
+  tags = {
+    Name = "project-web"
+  }
+}

@@ -1,1 +1,3 @@
 personal_ip = "YOUR.PUBLIC.IP/32"
+public_key = "YOUR PUBLIC KEY"
+ssh_private_key_path = "YOUR PATH HERE"

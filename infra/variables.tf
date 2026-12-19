@@ -20,3 +20,19 @@ variable "personal_ip" {
   description = "Your personal IP address for SSH access"
   type        = string
 }
+
+variable "public_key" {
+  description = "Your public SSH key for EC2 instance access"
+  type        = string
+}
+
+variable "ssh_private_key_path" {
+  description = "Path to your private SSH key for EC2 instance access"
+  type        = string
+}
+
+variable "ssh_user" {
+  description = "The SSH user for the EC2 instance"
+  type        = string
+  default     = "ubuntu"
+}
