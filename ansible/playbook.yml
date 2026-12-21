@@ -23,3 +23,26 @@
         owner: root
         group: root
         mode: '0644'
+      notify: Reload Nginx      
+    
+    - name: Enable the Nginx site configuration
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/project
+        dest: /etc/nginx/sites-enabled/project
+        state: link
+      notify: Reload Nginx
+        
+    - name: Remove the default Nginx site configuration
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload Nginx
+
+    - name: Make sure Nginx is running
+      ansible.builtin.service:
+        name: nginx
+        state: started
+
+  handlers:
+    - name: Reload Nginx
+      ansible.builtin.command: nginx -s reload
