@@ -72,6 +72,16 @@ resource "aws_vpc_security_group_ingress_rule" "ssh_in" {
   to_port           = 22
 }
 
+resource "aws_vpc_security_group_ingress_rule" "http_in" {
+  security_group_id = aws_security_group.project_sg.id
+  ip_protocol       = "tcp"
+  cidr_ipv4         = "0.0.0.0/0"
+  from_port         = 80
+  to_port           = 80
+
+  description = "Allow HTTP traffic from anywhere"
+}
+
 resource "aws_vpc_security_group_egress_rule" "all_out" {
   security_group_id = aws_security_group.project_sg.id
   ip_protocol       = "-1"
