@@ -1,0 +1,25 @@
+- name: Configure the web server
+  hosts: web
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Copy the index.html file
+      ansible.builtin.copy:
+        src: ../site/index.html
+        dest: /var/www/html/index.html
+        owner: root
+        group: root
+        mode: '0644'
+
+    - name: Copy Nginx configuration file    
+      ansible.builtin.copy:
+        src: ../nginx/project.conf
+        dest: /etc/nginx/sites-available/project
+        owner: root
+        group: root
+        mode: '0644'
