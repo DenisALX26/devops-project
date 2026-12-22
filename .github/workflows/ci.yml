@@ -93,3 +93,20 @@ jobs:
       - name: Show Floci logs
         if: failure()
         run: docker compose logs floci
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+
+      - name: Build the Docker image
+        run: docker build -t my-nginx-image .
+
+      - name: Run the Docker container
+        run: docker run -d --name my-nginx-container -p 8080:80 my-nginx-image
+
+      - name: Check that the page is identical to the repo
+        run: |
+          curl -fsS --retry 5 --retry-all-errors "http://localhost:8080" | cmp - site/index.html
