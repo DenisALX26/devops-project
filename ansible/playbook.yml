@@ -82,6 +82,14 @@
         state: present
         update_cache: true
 
+    - name: Copy Grafana provisioning files
+      ansible.builtin.copy:
+        src: ../grafana/
+        dest: /etc/grafana/provisioning/
+        owner: root
+        group: grafana
+        mode: '0644'
+
     - name: Make sure Grafana is running
       ansible.builtin.service:
         name: grafana-server
