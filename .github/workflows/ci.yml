@@ -40,10 +40,19 @@ jobs:
     env:
       TF_VAR_personal_ip: "192.0.2.1/32" # it's a placeholder, not a real IP
       TF_VAR_ssh_user: root # Floci workaround
+      # The runner may use 10.0.x.x itself, so CI needs a range that doesn't overlap
+      TF_VAR_vpc_cidr: 10.200.0.0/16
+      TF_VAR_public_subnet_cidr: 10.200.0.0/24
+      TF_VAR_private_subnet_cidr: 10.200.1.0/24
       TF_VAR_ssh_private_key_path: ~/.ssh/id_ed25519
     steps:
       - name: Checkout the code
         uses: actions/checkout@v7
+
+      - name: Show the runner's network
+        run: |
+          ip -4 route
+          resolvectl dns
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4
