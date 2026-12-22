@@ -124,3 +124,42 @@ resource "aws_instance" "project_instance" {
     Name = "project-web"
   }
 }
+
+resource "aws_eip" "nat_eip" {
+  domain = "vpc"
+
+  tags = {
+    Name = "project-nat-eip"
+  }
+}
+
+
+resource "aws_nat_gateway" "nat" {
+  subnet_id     = aws_subnet.public_subnet.id
+  allocation_id = aws_eip.nat_eip.id
+
+  tags = {
+    Name = "project-nat"
+  }
+
+  depends_on = [aws_internet_gateway.igw]
+}
+
+resource "aws_route_table" "private" {
+  vpc_id = aws_vpc.project_vpc.id
+
+  route {
+    cidr_block     = "0.0.0.0/0"
+    nat_gateway_id = aws_nat_gateway.nat.id
+  }
+
+  tags = {
+    Name = "private-rt"
+  }
+}
+
+resource "aws_route_table_association" "private_subnet_association" {
+  route_table_id = aws_route_table.private.id
+  subnet_id      = aws_subnet.private_subnet.id
+}
+
