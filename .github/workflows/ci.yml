@@ -32,3 +32,55 @@ jobs:
 
       - name: Terraform Validate
         run: terraform validate
+
+  deploy-test:
+    needs: terraform
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TF_VAR_personal_ip: "192.0.2.1/32" # it's a placeholder, not a real IP
+      TF_VAR_ssh_user: root # Floci workaround
+      TF_VAR_ssh_private_key_path: ~/.ssh/id_ed25519
+    steps:
+      - name: Checkout the code
+        uses: actions/checkout@v7
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+  
+      - name: Start Floci with docker compose
+        run: docker compose up -d --wait --wait-timeout 60
+
+      - name: Create a temporary SSH key
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t ed25519 -N "" -f ~/.ssh/id_ed25519
+          echo "TF_VAR_public_key=$(cat ~/.ssh/id_ed25519.pub)" >> "$GITHUB_ENV"
+      
+      - name: Terraform Init and Apply
+        run: |
+          terraform -chdir=infra init
+          terraform -chdir=infra apply -auto-approve -input=false
+
+      - name: Wait for SSH and trust the server's key
+        run: |
+          ip="$(terraform -chdir=infra output -raw instance_public_ip)"
+          server="$(docker ps --format '{{.Names}}' --filter name=floci-aws-ec2-i-)"
+          timeout 90 bash -c "until ssh-keyscan -t ed25519 $ip 2>/dev/null | grep -q ed25519; do sleep 2; done"
+          key="$(docker exec "$server" cat /etc/ssh/ssh_host_ed25519_key.pub)"
+          echo "$ip $key" >> ~/.ssh/known_hosts
+
+      - name: Run Deploy Sript
+        run: ./scripts/deploy.sh
+
+      - name: Check that the live page matches the repo
+        run: |
+          ip="$(terraform -chdir=infra output -raw instance_public_ip)"
+          curl -fsS --retry 5 --retry-connrefused "http://$ip/" | cmp - site/index.html
+      
+      - name: Show Floci logs
+        if: failure()
+        run: docker compose logs floci
