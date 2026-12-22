@@ -1,0 +1,10 @@
+infra/**
+.git
+.github
+.claude
+infra
+ansible
+grafana
+scripts
+*.md
+ides.txt
