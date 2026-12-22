@@ -67,6 +67,56 @@
         name: prometheus
         state: started
 
+    - name: Add the Grafana package repository
+      ansible.builtin.deb822_repository:
+        name: grafana
+        uris: https://apt.grafana.com
+        suites: stable
+        components: main
+        signed_by: https://apt.grafana.com/gpg.key
+        install_python_debian: true
+
+    - name: Install Grafana
+      ansible.builtin.apt:
+        name: grafana
+        state: present
+        update_cache: true
+
+    - name: Make sure Grafana is running
+      ansible.builtin.service:
+        name: grafana-server
+        state: started
+      when: ansible_facts['service_mgr'] == 'systemd'
+
+    # Floci workaround: its server has no systemd, and Grafana has no other start script.
+    - name: Start Grafana without systemd
+      ansible.builtin.command:
+        cmd: >-
+          start-stop-daemon --start --background
+          --make-pidfile --pidfile /run/grafana-server.pid
+          --user grafana --chuid grafana:grafana
+          --chdir /usr/share/grafana
+          --startas /usr/share/grafana/bin/grafana
+          -- server
+          --config=/etc/grafana/grafana.ini
+          --packaging=deb
+          cfg:default.paths.logs=/var/log/grafana
+          cfg:default.paths.data=/var/lib/grafana
+          cfg:default.paths.plugins=/var/lib/grafana/plugins
+          cfg:default.paths.provisioning=/etc/grafana/provisioning
+      register: grafana_start
+      changed_when: grafana_start.rc == 0
+      failed_when: grafana_start.rc > 1
+      when: ansible_facts['service_mgr'] != 'systemd'
+
+    - name: Check that Grafana answers
+      ansible.builtin.uri:
+        url: http://localhost:3000/api/health
+      register: grafana_health
+      until: grafana_health.status == 200
+      retries: 30
+      delay: 2
+
   handlers:
     - name: Reload Nginx
       ansible.builtin.command: nginx -s reload
