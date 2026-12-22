@@ -55,6 +55,18 @@
         name: prometheus-node-exporter
         state: started
 
+    - name: Install Prometheus
+      ansible.builtin.apt:
+        name: prometheus
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Make sure Prometheus is running
+      ansible.builtin.service:
+        name: prometheus
+        state: started
+
   handlers:
     - name: Reload Nginx
       ansible.builtin.command: nginx -s reload
