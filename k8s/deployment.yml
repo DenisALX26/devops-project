@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: site
-          image: devops-project-site:1.0.0
+          image: devops-project-site:1.1.0
           ports:
             - containerPort: 80
           readinessProbe:
