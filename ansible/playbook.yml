@@ -145,6 +145,13 @@
         WAZUH_MANAGER: "{{ ansible_facts['default_ipv4']['gateway'] }}"
         WAZUH_AGENT_NAME: project-web
 
+    - name: Watch the web page for changes
+      ansible.builtin.lineinfile:
+        path: /var/ossec/etc/ossec.conf
+        line: '    <directories realtime="yes" report_changes="yes">/var/www/html</directories>'
+        insertafter: '<directories>/bin,/sbin,/boot</directories>'
+      notify: Restart Wazuh agent
+
     - name: Make sure the Wazuh agent is running
       ansible.builtin.service:
         name: wazuh-agent
@@ -153,3 +160,8 @@
   handlers:
     - name: Reload Nginx
       ansible.builtin.command: nginx -s reload
+    
+    - name: Restart Wazuh agent
+      ansible.builtin.service:
+        name: wazuh-agent
+        state: restarted
