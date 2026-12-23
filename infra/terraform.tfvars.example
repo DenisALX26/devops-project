@@ -1,3 +1,5 @@
 personal_ip = "YOUR.PUBLIC.IP/32"
 public_key = "YOUR PUBLIC KEY"
 ssh_private_key_path = "YOUR PATH HERE"
+# Floci only accepts root. On real AWS, Ubuntu servers use "ubuntu".
+ssh_user = "root"
