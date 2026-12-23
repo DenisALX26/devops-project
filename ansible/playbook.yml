@@ -125,6 +125,31 @@
       retries: 30
       delay: 2
 
+    - name: Add the Wazuh package repository
+      ansible.builtin.deb822_repository:
+        name: wazuh
+        uris: https://packages.wazuh.com/4.x/apt/
+        suites: stable
+        components: main
+        signed_by: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+        install_python_debian: true
+
+    # Same version as the Wazuh manager: an agent must not be newer than its manager.
+    - name: Install the Wazuh agent
+      ansible.builtin.apt:
+        name: wazuh-agent=4.14.12-1
+        state: present
+        update_cache: true
+      environment:
+        # Wazuh runs on the laptop, which is the server's default gateway in Floci.
+        WAZUH_MANAGER: "{{ ansible_facts['default_ipv4']['gateway'] }}"
+        WAZUH_AGENT_NAME: project-web
+
+    - name: Make sure the Wazuh agent is running
+      ansible.builtin.service:
+        name: wazuh-agent
+        state: started
+
   handlers:
     - name: Reload Nginx
       ansible.builtin.command: nginx -s reload
