@@ -125,6 +125,15 @@
       retries: 30
       delay: 2
 
+    - name: Install iproute2
+      ansible.builtin.apt:
+        name: iproute2
+        state: present
+
+    - name: Read the network facts again
+      ansible.builtin.setup:
+        gather_subset: network
+
     - name: Add the Wazuh package repository
       ansible.builtin.deb822_repository:
         name: wazuh
